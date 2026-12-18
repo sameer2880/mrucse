@@ -212,3 +212,14 @@ aside a.active svg{color:var(--orange)}
 .dean-body::-webkit-scrollbar-thumb{background:var(--orange);border-radius:8px}
 .dean-body::-webkit-scrollbar-track{background:var(--tint);border-radius:8px}
 }
+
+/* ---------- Intro splash ---------- */
+.splash{position:fixed;inset:0;z-index:9999;background:#fff;transition:opacity .6s ease,visibility .6s ease}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash iframe{display:block;width:100%;height:100%;border:0}
+.splash-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--blue);cursor:pointer;opacity:.8}
+.splash-skip:hover{opacity:1;border-color:var(--orange)}
+
+.splash-fallback{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;animation:rise .8s both}
+.splash-fallback svg{width:120px;height:120px}
+.splash-fallback b{color:var(--blue);font-size:22px}.splash-fallback small{color:#5a6785}
