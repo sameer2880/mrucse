@@ -20,16 +20,35 @@ const Scroller = ({ children }) => (
 // Dean's message / profile layout with photo.
 function Dean({ view }) {
   const msg = view === "message";
+  const body = useRef(null);
+
+  // Desktop: size the text panel to the space left on screen so only it scrolls.
+  useEffect(() => {
+    const fit = () => {
+      const el = body.current;
+      if (!el) return;
+      if (window.innerWidth <= 800) { el.style.height = ""; return; }
+      let top = 0;
+      for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
+      el.style.height = `${Math.max(320, window.innerHeight - top - 24)}px`;
+    };
+    fit();
+    const t = setTimeout(fit, 400);
+    window.addEventListener("resize", fit);
+    window.addEventListener("load", fit);
+    return () => { clearTimeout(t); window.removeEventListener("resize", fit); window.removeEventListener("load", fit); };
+  }, [view]);
+
   return (
     <div className="dean">
-      <aside className="dean-card">
+      <div className="dean-card">
         <img src={dean.photo} alt={dean.name} />
         <b>{dean.name}</b>
         <span>{dean.role}</span>
         <small>{dean.place}</small>
         <a href={`mailto:${dean.email}`}>{dean.email}</a>
-      </aside>
-      <div className="dean-body">
+      </div>
+      <div className="dean-body" ref={body}>
         {msg ? (
           <>
             {dean.message.map((t, i) => <p key={i}>{t}</p>)}

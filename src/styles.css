@@ -174,7 +174,7 @@ aside a.active svg{color:var(--orange)}
 @media(max-width:1100px){aside{display:none}}
 /* ---------- Dean's message and profile ---------- */
 .dean{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start}
-.dean-card{position:sticky;top:96px;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center;padding:22px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:16px;box-shadow:0 1px 3px #0b3d9114}
+.dean-card{position:static;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center;padding:22px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:16px;box-shadow:0 1px 3px #0b3d9114}
 .dean-card img{width:200px;height:200px;border-radius:50%;object-fit:cover;border:4px solid var(--tint);box-shadow:0 0 0 3px var(--orange);margin-bottom:10px}
 .dean-card b{color:var(--blue);font-size:18px}.dean-card span{font-size:14px;font-weight:600}
 .dean-card small{color:#5a6785;line-height:1.4}.dean-card a{color:var(--blue);font-size:13px;word-break:break-all}
@@ -185,4 +185,30 @@ aside a.active svg{color:var(--orange)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:6px 0 20px}
 .facts div{display:flex;flex-direction:column;align-items:center;padding:14px 8px;border-radius:12px;background:var(--tint);font-size:13px;text-align:center}
 .facts b{font-size:26px;color:var(--orange)}
-@media(max-width:800px){.dean{grid-template-columns:1fr}.dean-card{position:static}.dean-body{padding:20px}}
+@media(max-width:800px){
+.dean{grid-template-columns:1fr;gap:16px}
+.dean-card{position:static;display:grid;grid-template-columns:104px 1fr;column-gap:16px;row-gap:4px;align-items:center;text-align:left;justify-items:start;padding:16px;border-top-width:3px}
+.dean-card img{grid-row:1/4;width:104px;height:104px;margin:0;border-width:3px;box-shadow:0 0 0 2px var(--orange)}
+.dean-card b{font-size:17px;line-height:1.25}
+.dean-card span{font-size:13px;line-height:1.35}
+.dean-card small{grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);width:100%;font-size:12.5px}
+.dean-card a{grid-column:1/-1;font-size:13px}
+.dean-body{padding:18px 16px;font-size:15px;line-height:1.65;border-radius:14px}
+.dean-body p{margin:0 0 12px}
+.dean-body .sign{margin-top:18px;padding-top:14px}
+.facts{grid-template-columns:repeat(2,1fr);gap:10px}
+.facts b{font-size:24px}
+}
+@media(max-width:380px){
+.dean-card{grid-template-columns:1fr;justify-items:center;text-align:center}
+.dean-card img{grid-row:auto;width:132px;height:132px;margin-bottom:6px}
+}
+
+/* Desktop: card and header stay put, only the text panel scrolls */
+@media(min-width:801px){
+.dean{align-items:start}
+.dean-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--orange) var(--tint)}
+.dean-body::-webkit-scrollbar{width:8px}
+.dean-body::-webkit-scrollbar-thumb{background:var(--orange);border-radius:8px}
+.dean-body::-webkit-scrollbar-track{background:var(--tint);border-radius:8px}
+}
