@@ -128,63 +128,6 @@ const NAV = [
 
 const read = () => pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
 
-// Intro splash. Plays /splash.html once per browser session, then fades out.
-// If splash.html is missing, a simple built-in logo splash is shown instead.
-const SPLASH_URL = `${import.meta.env.BASE_URL}splash.html`;
-
-function Splash() {
-  const embedded = new URLSearchParams(location.search).has("embed"); // never nest inside itself
-  const seen = (() => { try { return !!sessionStorage.getItem("splashSeen"); } catch { return false; } })();
-  const [state, setState] = useState(embedded || seen ? "gone" : "check"); // check > show | fallback > hide > gone
-
-  useEffect(() => {
-    if (state !== "check") return;
-    let live = true;
-    fetch(SPLASH_URL, { cache: "no-store" })
-      .then((r) => (r.ok ? r.text() : ""))
-      .then((t) => {
-        if (!live) return;
-        const ok = t.includes('id="splash"');
-        if (!ok) console.warn("splash.html not found in /public, showing the fallback splash.");
-        setState(ok ? "show" : "fallback");
-      })
-      .catch(() => live && setState("fallback"));
-    return () => { live = false; };
-  }, []);
-
-  const finish = () => {
-    setState("hide");
-    setTimeout(() => {
-      setState("gone");
-      document.body.style.overflow = "";
-      try { sessionStorage.setItem("splashSeen", "1"); } catch {}
-    }, 650);
-  };
-
-  useEffect(() => {
-    if (state !== "show" && state !== "fallback") return;
-    document.body.style.overflow = "hidden";
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = setTimeout(finish, reduce ? 1200 : state === "show" ? 4300 : 2600);
-    return () => clearTimeout(t);
-  }, [state]);
-
-  if (state === "gone") return null;
-  return (
-    <div className={state === "hide" ? "splash hide" : "splash"} role="presentation">
-      {state === "show" && <iframe src={`${SPLASH_URL}?embed=1`} title="Malla Reddy University" />}
-      {state === "fallback" && (
-        <div className="splash-fallback">
-          <LogoMark />
-          <b>Malla Reddy University</b>
-          <small>Department of Computer Science and Engineering</small>
-        </div>
-      )}
-      {state !== "check" && <button className="splash-skip" onClick={finish}>Skip</button>}
-    </div>
-  );
-}
-
 export default function App() {
   const [page, setPage] = useState(read);
   const [tab, setTab] = useState(Object.keys(read().tabs)[0]);
@@ -270,7 +213,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <Splash />
       <header className="topbar" ref={navRef}>
         <div className="topbar-in">
           <a className="logo-link" href="#home" aria-label="Malla Reddy University CSE, home">
