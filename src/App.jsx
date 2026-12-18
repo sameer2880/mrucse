@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, UserRound, ChevronDown, ChevronsLeft } from "lucide-react";
-import { pages, achievements, placed } from "./data.js";
+import { pages, achievements, placed, dean } from "./data.js";
 import Events from "./Events.jsx";
 import { LogoMark } from "./Logo.jsx";
 
@@ -17,8 +17,39 @@ const Scroller = ({ children }) => (
   </div></div>
 );
 
+// Dean's message / profile layout with photo.
+function Dean({ view }) {
+  const msg = view === "message";
+  return (
+    <div className="dean">
+      <aside className="dean-card">
+        <img src={dean.photo} alt={dean.name} />
+        <b>{dean.name}</b>
+        <span>{dean.role}</span>
+        <small>{dean.place}</small>
+        <a href={`mailto:${dean.email}`}>{dean.email}</a>
+      </aside>
+      <div className="dean-body">
+        {msg ? (
+          <>
+            {dean.message.map((t, i) => <p key={i}>{t}</p>)}
+            <p className="sign">{dean.signoff}<br /><b>{dean.name}</b><br />{dean.role}<br />{dean.place}</p>
+          </>
+        ) : (
+          <>
+            <p className="quals">{dean.quals}</p>
+            <div className="facts">{dean.facts.map(([v, l]) => <div key={l}><b>{v}</b>{l}</div>)}</div>
+            {dean.profile.map((t, i) => <p key={i}>{t}</p>)}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Block({ item }) {
   if (typeof item === "string") return <p>{item}</p>;
+  if (item.dean) return <Dean view={item.dean} />;
   if (item.placed) return <div className="grid">{placed.map((r) => <PlacedCard key={r} row={r} />)}</div>;
   if (item.people) return <div className="grid">{item.people.map(([n, role]) => <article className="card" key={n}><Photo /><b>{n}</b><span>{role}</span></article>)}</div>;
   return (
@@ -68,7 +99,7 @@ function Achievements() {
 
 // Top navigation groups. Every page id from data.js must appear exactly once.
 const NAV = [
-  { label: "About", ids: ["home", "hod", "bos", "committees", "incharges"] },
+  { label: "About", ids: ["home", "dean", "bos", "committees", "incharges"] },
   { label: "Academics", ids: ["faculty", "curriculum", "labs", "facilities"] },
   { label: "Research", ids: ["research", "projects", "industry"] },
   { label: "Student Life", ids: ["events", "achievements", "clubs", "magazine"] },

@@ -1,8 +1,36 @@
 // Sample data. Table rows use "|" between columns. "@" lists show blank photo cards.
+import deanPhoto from "./assets/dean.jpg";
 import { Home, UserRound, Users, FlaskConical, BookOpen, UsersRound, Building2, Microscope, CalendarDays, Trophy, Award, Newspaper, Briefcase, FolderKanban, Handshake, Gavel, ClipboardList, Download } from "lucide-react";
 const t = (head, ...rows) => ({ head: head.split("|"), rows: rows.map((r) => r.split("|")) });
 const people = (...p) => ({ people: p.map((x) => x.split("|")) });
 const P = (id, label, icon, tabs) => ({ id, label, icon, tabs });
+
+export const dean = {
+  photo: deanPhoto,
+  name: "Dr. A.V.L.N. Sujith",
+  role: "Professor & Dean – Department of Computer Science and Engineering",
+  place: "School of Engineering, Malla Reddy University, Hyderabad, Telangana – 500100",
+  quals: "B.Tech (CSE-JNTUACEA), M.Tech (CSE-JNTUACEA), Ph.D. (CSE-JNTUA) | Post-Doctoral Fellow, University of Louisiana at Lafayette, USA",
+  email: "sujeeth.avln@gmail.com",
+  facts: [["13+", "Years of experience"], ["40+", "Research articles"], ["12", "Patents"], ["4", "Technical books"]],
+  profile: [
+    "Dr. A.V.L.N. Sujith is Professor and Dean of the Department of Computer Science and Engineering at Malla Reddy University, Hyderabad. An academic leader with more than 13 years of experience in teaching, research and institutional administration, he has served as Head of the CSE Department at reputed engineering institutions before taking charge as Dean in 2024.",
+    "He earned his B.Tech, M.Tech and Ph.D. in Computer Science and Engineering from JNTUA University, Ananthapuramu, and completed his Post-Doctoral Fellowship at the School of Computing and Informatics, University of Louisiana at Lafayette, USA (2022–23).",
+    "As Dean, Dr. Sujith leads university-level NBA accreditation and NIRF ranking initiatives and chairs the Board of Studies, where he has modernised the undergraduate and postgraduate curricula to embed Artificial Intelligence, Machine Learning, Cloud Computing and Cyber Security, along with industry-relevant laboratory components. He has pioneered an AI-enhanced learning pedagogy that brings modern AI tools into student learning and assessment, alongside project-based learning, flipped classrooms and gamification.",
+    "His research spans Artificial Intelligence, Deep Learning, Federated Learning, Cloud and Edge Computing, IoT, Cyber Security and Quantum Computing. He has published over 40 research articles in international journals and conferences, with 870+ Google Scholar citations (h-index 8) and 568 Scopus citations (h-index 6). He holds 12 patents, including granted international patents from the United Kingdom and Australia, has authored four technical books, and guides Ph.D. scholars, two of whom have completed their doctorates.",
+    "Dr. Sujith has served as Principal Investigator on industry-sponsored and institutionally funded research projects, mentored award-winning student teams at the Smart India Hackathon and the AICTE Chhatra Vishwakarma Awards, and delivered invited lectures and an international keynote address. He is a Microsoft Certified Azure AI professional.",
+  ],
+  message: [
+    "Dear Students, Parents and Well-wishers,",
+    "It gives me great pleasure to welcome you to the Department of Computer Science and Engineering at Malla Reddy University.",
+    "We live in a time when computing shapes almost every part of human life. Artificial Intelligence, cloud and edge computing, cyber security and quantum technologies are changing how industries work, how societies govern and how people learn. A computer science engineer today needs more than technical skill: they need the curiosity to keep learning, the judgement to use technology responsibly, and the confidence to solve problems that have not yet been defined.",
+    "Our department is built to develop exactly these qualities. Our curriculum, designed through the Board of Studies with inputs from industry and academia, integrates emerging areas such as AI and Machine Learning, Data Science, Cloud Computing and Cyber Security with strong foundations in programming, algorithms and systems. Through an AI-enhanced learning pedagogy, project-based learning and hands-on laboratories, we ensure that our students learn by building, experimenting and creating.",
+    "We place equal emphasis on research and innovation. Our faculty are active researchers who publish in reputed international journals, file patents and lead funded projects, and our students are encouraged to take part in this work from their early semesters. Hackathons, innovation challenges, internships and industry collaborations give them the opportunity to test their ideas against real-world problems and to grow into entrepreneurs, researchers and industry leaders.",
+    "Above all, we are committed to shaping well-rounded professionals with integrity, empathy and a sense of responsibility towards society. Quality and continuous improvement guide everything we do, in line with the standards of national accreditation and ranking frameworks.",
+    "I invite you to be part of this vibrant community of learners and innovators. Together, let us learn, build and lead the future of technology.",
+  ],
+  signoff: "With best wishes,",
+};
 
 export const achievements = [
   "Student team wins 24-hour national hackathon", "Dr. A. Kumar publishes in a Scopus journal",
@@ -18,9 +46,9 @@ export const pages = [
     PEOs: t("PEO|Objective", "PEO1|Succeed in computing careers or higher studies", "PEO2|Solve real problems with sound engineering", "PEO3|Act ethically and keep learning"),
     "POs & PSOs": t("Code|Outcome", "PO1|Engineering knowledge", "PO2|Problem analysis", "PO3|Design of solutions", "PO4|Modern tool usage", "PSO1|Develop software and data-driven applications", "PSO2|Apply cloud, AI and security practices"),
   }),
-  P("hod", "HoD Message", UserRound, {
-    Message: [people("Dr. Head of Department|Professor & HoD, CSE"), "Welcome to CSE. We help every student build strong fundamentals, work on real projects and graduate ready for industry and research."],
-    Contact: t("Channel|Detail", "Email|hod.cse@example.edu", "Phone|+91 00000 00000", "Office|Block A, Room 101"),
+  P("dean", "Dean's Message", UserRound, {
+    Message: [{ dean: "message" }],
+    Profile: [{ dean: "profile" }],
   }),
   P("faculty", "Faculty Profiles", Users, { Faculty: people("Dr. A. Kumar|Professor, AI & ML", "Dr. P. Rao|Professor, Networks", "Prof. S. Devi|Associate Professor, Data Science", "Mr. K. Naresh|Assistant Professor, Web Technologies", "Ms. R. Priya|Assistant Professor, Cloud Computing", "Mr. M. Imran|Assistant Professor, Cyber Security") }),
   P("labs", "Laboratories", FlaskConical, { Labs: t("Lab|Systems|In-charge", "Programming Lab|60|Mr. K. Naresh", "Data Science Lab|60|Prof. S. Devi", "Networks Lab|36|Dr. P. Rao", "AI & ML Lab|36|Dr. A. Kumar") }),
