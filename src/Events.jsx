@@ -25,7 +25,7 @@ export default function Events({ years }) {
       <Chips label="types" options={[...TYPES.map(([t]) => t), "Other"]} value={type} onChange={setType} />
       <p role="status">Showing {shown.length} of {all.length} events</p>
       <div className="events">
-        {shown.map((e) => <article key={e.year + e.name}><span>{e.type}</span><b>{e.name}</b><small>{e.date} · {e.year}</small></article>)}
+        {shown.map((e) => <article key={e.year + e.name}><span data-type={e.type}>{e.type}</span><b>{e.name}</b><small>{e.date} · {e.year}</small></article>)}
       </div>
       {!shown.length && <p>No events match. Choose another year or type.</p>}
     </div>

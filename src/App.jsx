@@ -1,13 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X, UserRound, ChevronDown, ChevronsLeft } from "lucide-react";
 import { pages, achievements, placed, dean } from "./data.js";
 import Events from "./Events.jsx";
 import { LogoMark } from "./Logo.jsx";
 
-const Photo = () => <span className="photo" aria-label="Photo not added"><UserRound /></span>;
+const Photo = ({ name = "" }) => <span className="photo ph" aria-hidden="true">{initials(name)}</span>;
+const lpaOf = (row) => parseFloat(row.split("|")[2]) || 0;
 const PlacedCard = ({ row }) => {
   const [name, company, lpa, photo] = row.split("|");
-  return <article className="card">{photo ? <img className="photo" src={photo} alt={name} /> : <Photo />}<b>{name}</b><span className="company">{company}</span><strong>{lpa} LPA</strong></article>;
+  const top = lpaOf(row) > 0 && lpaOf(row) === Math.max(0, ...placed.map(lpaOf));
+  return (
+    <article className={top ? "card top" : "card"}>
+      {top && <em className="ribbon">★ Top offer</em>}
+      {photo ? <img className="photo" src={photo} alt={name} /> : <Photo name={name} />}
+      <b>{name}</b>
+      <span className="company">{company}</span>
+      <strong>{lpa}<small>LPA</small></strong>
+    </article>
+  );
 };
 
 // The list is rendered twice so the scroll loops without a gap.
@@ -66,17 +76,103 @@ function Dean({ view }) {
   );
 }
 
+// Advanced list/table: search, sortable columns, avatars, badges, cards on phones.
+const initials = (s) => { const w = s.replace(/^(Dr|Prof|Mr|Mrs|Ms)\.?\s+/i, "").split(/\s+/).filter(Boolean); return ((w[0]?.[0] ?? "") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase() || "•"; };
+const PERSON = /^(name|student|member|faculty|incharge|in-charge|coordinator)/i;
+const BADGE = /^(role|type|status|focus|level|designation)$/i;
+const NUM = /^\s*[\d.,]+/;
+
+function DataTable({ head, rows }) {
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState({ col: -1, dir: 1 });
+  const person = PERSON.test(head[0]);
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    let r = s ? rows.filter((x) => x.join(" ").toLowerCase().includes(s)) : rows;
+    if (sort.col >= 0) r = [...r].sort((x, y) => (x[sort.col] ?? "").localeCompare(y[sort.col] ?? "", undefined, { numeric: true, sensitivity: "base" }) * sort.dir);
+    return r;
+  }, [rows, q, sort]);
+  const toggle = (col) => setSort((s) => (s.col === col ? (s.dir === 1 ? { col, dir: -1 } : { col: -1, dir: 1 }) : { col, dir: 1 }));
+
+  return (
+    <div className="dt">
+      {rows.length > 5 && (
+        <div className="dt-bar">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search this list…" aria-label="Search this list" />
+          <span role="status">{shown.length} of {rows.length}</span>
+        </div>
+      )}
+      <div className="dt-wrap">
+        <table>
+          <thead>
+            <tr>
+              {head.map((h, j) => (
+                <th key={h + j} aria-sort={sort.col === j ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+                  <button type="button" onClick={() => toggle(j)}>{h}<span className="arr" aria-hidden="true">{sort.col === j ? (sort.dir === 1 ? "▲" : "▼") : "↕"}</span></button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r, i) => (
+              <tr key={r.join("|") + i} style={{ "--i": Math.min(i, 12) }}>
+                {head.map((h, j) => {
+                  const c = r[j] ?? "";
+                  return (
+                    <td key={j} data-label={h} className={NUM.test(c) && j > 0 ? "num" : ""}>
+                      {j === 0 && person ? <span className="who"><i aria-hidden="true">{initials(c)}</i><b>{c}</b></span>
+                        : j === 0 ? <b>{c}</b>
+                        : BADGE.test(h) && c ? <span className="pill">{c}</span>
+                        : c}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            {!shown.length && <tr className="empty"><td colSpan={head.length}>No matches. Try a different search.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// People cards with a search box once the list is long.
+function People({ people }) {
+  const [q, setQ] = useState("");
+  const s = q.trim().toLowerCase();
+  const shown = s ? people.filter((p) => p.join(" ").toLowerCase().includes(s)) : people;
+  return (
+    <div className="dt">
+      {people.length > 6 && (
+        <div className="dt-bar">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search this list…" aria-label="Search this list" />
+          <span role="status">{shown.length} of {people.length}</span>
+        </div>
+      )}
+      <div className="grid">
+        {shown.map(([n, role, photo], i) => (
+          <article className="card" key={n + i} style={{ "--i": Math.min(i, 12) }}>
+            {photo ? <img className="photo" src={photo} alt={n} /> : <Photo name={n} />}<b>{n}</b><span>{role}</span>
+          </article>
+        ))}
+      </div>
+      {!shown.length && <p>No matches. Try a different search.</p>}
+    </div>
+  );
+}
+
+const CALLOUT = /^(Vision|Mission|Objective|Goal|Note):\s*([\s\S]*)$/;
+
 function Block({ item }) {
-  if (typeof item === "string") return <p>{item}</p>;
+  if (typeof item === "string") {
+    const m = item.match(CALLOUT);
+    return m ? <div className={`callout ${m[1].toLowerCase()}`}><span className="k">{m[1]}</span><p>{m[2]}</p></div> : <p>{item}</p>;
+  }
   if (item.dean) return <Dean view={item.dean} />;
   if (item.placed) return <div className="grid">{placed.map((r) => <PlacedCard key={r} row={r} />)}</div>;
-  if (item.people) return <div className="grid">{item.people.map(([n, role]) => <article className="card" key={n}><Photo /><b>{n}</b><span>{role}</span></article>)}</div>;
-  return (
-    <div className="table"><table>
-      <thead><tr>{item.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-      <tbody>{item.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
-    </table></div>
-  );
+  if (item.people) return <People people={item.people} />;
+  return <DataTable head={item.head} rows={item.rows} />;
 }
 
 // Counts up from zero to the number at the start of the value.
@@ -97,6 +193,18 @@ function Count({ value }) {
   return <b>{n}{rest}</b>;
 }
 
+// Summary tiles worked out from the placed-students list.
+function PlacementStats() {
+  const v = placed.map(lpaOf).filter((n) => n > 0);
+  if (!v.length) return null;
+  const tiles = [
+    [`${Math.round(Math.max(...v))} LPA`, "Highest package"],
+    [`${Math.round(v.reduce((s, n) => s + n, 0) / v.length)} LPA`, "Average package"],
+    [`${placed.length}`, "Students featured"],
+  ];
+  return <div className="pstats">{tiles.map(([val, label]) => <div key={label}><Count value={val} /><span>{label}</span></div>)}</div>;
+}
+
 // Position of the pointer inside a tile, used for the spotlight effect.
 const spot = (e) => {
   const r = e.currentTarget.getBoundingClientRect();
@@ -110,9 +218,9 @@ function Achievements() {
   const tagged = achievements.map((text) => ({ text, tag: /^(Dr|Prof)\b/.test(text) ? "Faculty" : "Student" }));
   return (<>
     <div className="tabs" role="group" aria-label="Filter achievements">
-      {["All", "Student", "Faculty"].map((w) => <button key={w} className={w === who ? "active" : ""} aria-pressed={w === who} onClick={() => setWho(w)}>{w}</button>)}
+      {["All", "Student", "Faculty"].map((w) => <button key={w} className={w === who ? "active" : ""} aria-pressed={w === who} onClick={() => setWho(w)}>{w}<span className="n">{w === "All" ? tagged.length : tagged.filter((x) => x.tag === w).length}</span></button>)}
     </div>
-    <Scroller key={who}>{tagged.filter((a) => who === "All" || a.tag === who).map((a) => <span className="chip" key={a.text}><small>{a.tag}</small>{a.text}</span>)}</Scroller>
+    <Scroller key={who}>{tagged.filter((a) => who === "All" || a.tag === who).map((a) => <span className="chip" data-tag={a.tag} key={a.text}><small>{a.tag}</small>{a.text}</span>)}</Scroller>
   </>);
 }
 
@@ -164,6 +272,11 @@ export default function App() {
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, []);
+
+  // Keep the active sidebar link in view.
+  useEffect(() => {
+    requestAnimationFrame(() => document.querySelector("aside a.active")?.scrollIntoView({ block: "nearest" }));
+  }, [page.id]);
 
   // Close dropdowns on outside click or Escape.
   useEffect(() => {
@@ -300,7 +413,7 @@ export default function App() {
               <div className="side-group" key={label}>
                 <h3>{label === "About" ? "Quick links" : label}</h3>
                 {ids.map((id) => pages.find((p) => p.id === id)).filter(Boolean).map(({ id, label: l, icon: Icon }) => (
-                  <a key={id} href={`#${id}`} title={l} className={page.id === id ? "active" : ""}>
+                  <a key={id} href={`#${id}`} title={l} className={page.id === id ? "active" : ""} aria-current={page.id === id ? "page" : undefined}>
                     <Icon size={17} />
                     <span>{l}</span>
                   </a>
@@ -384,6 +497,7 @@ export default function App() {
               <h2>Student and faculty achievements</h2>
               <Achievements />
               <h2>Our placements</h2>
+              <PlacementStats />
               <div className="reverse">
                 <Scroller>{placed.map((r) => <PlacedCard key={r} row={r} />)}</Scroller>
               </div>
