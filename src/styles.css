@@ -359,3 +359,12 @@ aside a.active{animation:sideGlow .4s ease backwards}
 .mini aside a:hover{transform:none}
 .mini aside a:hover svg{transform:scale(1.15)}
 @media(prefers-reduced-motion:reduce){aside a,aside a svg,.side-group h3,.side-group a,aside a.active,aside a.active::before{transition:none;animation:none}}
+.scroll-fab{position:fixed;right:22px;bottom:24px;z-index:35;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 6px 18px #14233d40;animation:fabIn .3s ease}
+.scroll-fab.up{background:var(--blue)}
+.scroll-fab.up:hover{background:var(--orange);transform:translateY(-3px)}
+.scroll-fab.down{background:var(--orange)}
+.scroll-fab.down svg{animation:fabBounce 1.4s ease-in-out infinite}
+.scroll-fab:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.scroll-fab{transition:background .2s,transform .2s}
+@keyframes fabIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes fabBounce{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}

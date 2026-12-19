@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Menu, X, UserRound, ChevronDown, ChevronsLeft } from "lucide-react";
+import { Menu, X, UserRound, ChevronDown, ChevronsLeft, ArrowUp, ArrowDown } from "lucide-react";
 import { pages, achievements, placed, dean } from "./data.js";
 import Events from "./Events.jsx";
 import { LogoMark } from "./Logo.jsx";
@@ -235,6 +235,37 @@ const NAV = [
 ];
 
 const read = () => pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
+
+// Floating button: bouncing down arrow at the top of the page, "back to top" arrow once scrolled.
+function ScrollFab() {
+  const [state, setState] = useState("hidden"); // hidden | down | up
+  useEffect(() => {
+    const check = () => {
+      const y = window.scrollY;
+      const scrollable = document.documentElement.scrollHeight > window.innerHeight + 120;
+      setState(y > 300 ? "up" : scrollable ? "down" : "hidden");
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    const ro = new ResizeObserver(check);
+    ro.observe(document.body);
+    return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); ro.disconnect(); };
+  }, []);
+  if (state === "hidden") return null;
+  const up = state === "up";
+  return (
+    <button
+      key={state}
+      className={up ? "scroll-fab up" : "scroll-fab down"}
+      onClick={() => window.scrollTo({ top: up ? 0 : window.scrollY + window.innerHeight * 0.8, behavior: "smooth" })}
+      aria-label={up ? "Back to top" : "Scroll down"}
+      title={up ? "Back to top" : "Scroll down"}
+    >
+      {up ? <ArrowUp size={22} /> : <ArrowDown size={22} />}
+    </button>
+  );
+}
 
 export default function App() {
   const [page, setPage] = useState(read);
@@ -505,6 +536,7 @@ export default function App() {
           )}
         </main>
       </div>
+      <ScrollFab />
     </div>
   );
 }
